@@ -1,5 +1,13 @@
 {
-  "entries_by_idm": {},
-  "idms_by_htf_fvg": {},
-  "sent_signals": []
+  "entries_by_idm": {
+    "H1:BUY:1797850800000:4e-06": 1
+  },
+  "idms_by_htf_fvg": {
+    "H3:BULL:1797638400000:4e-06:4e-06": [
+      "H1:BUY:1797850800000:4e-06"
+    ]
+  },
+  "sent_signals": [
+    "PEPEUSDT:BUY:H3:BULL:1797638400000:4e-06:4e-06:H1:BUY:1797850800000:4e-06"
+  ]
 }
