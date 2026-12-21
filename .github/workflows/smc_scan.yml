@@ -39,9 +39,35 @@ jobs:
           import aiohttp
           from bot import dispatch_signal, fetch_bybit_klines
           from config import BYBIT_FETCH_TIMEFRAMES, Config
-          from smc_engine import AttemptTracker, aggregate_candles_h3, evaluate_symbol, is_trading_time_allowed
+          from smc_engine import (
+              AttemptTracker,
+              Candle,
+              aggregate_candles_h3,
+              evaluate_symbol,
+              is_trading_time_allowed,
+          )
 
           STATE = Path("state.json")
+
+          BINANCE_INTERVALS = {
+              "M15": "15m",
+              "H1": "1h",
+              "H2": "2h",
+              "H4": "4h",
+              "H6": "6h",
+              "D1": "1d",
+              "W1": "1w",
+          }
+
+          OKX_INTERVALS = {
+              "M15": "15m",
+              "H1": "1H",
+              "H2": "2H",
+              "H4": "4H",
+              "H6": "6H",
+              "D1": "1Dutc",
+              "W1": "1Wutc",
+          }
 
           def load_tracker():
               t = AttemptTracker()
@@ -59,6 +85,94 @@ jobs:
                   "sent_signals": sorted(t.sent_signals)[-1000:],
               }, ensure_ascii=False, indent=2), encoding="utf-8")
 
+          async def fetch_binance_vision_klines(session, cfg, symbol, tf):
+              interval = BINANCE_INTERVALS[tf]
+              limit = min(cfg.limits.get(tf, 180), 1000)
+              url = "https://data-api.binance.vision/api/v3/klines"
+              params = {"symbol": symbol, "interval": interval, "limit": str(limit)}
+              async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                  if resp.status != 200:
+                      return []
+                  rows = await resp.json(content_type=None)
+              if not isinstance(rows, list) or not rows:
+                  return []
+              return [
+                  Candle(
+                      ts=int(r[0]),
+                      open=float(r[1]),
+                      high=float(r[2]),
+                      low=float(r[3]),
+                      close=float(r[4]),
+                      volume=float(r[5]),
+                  )
+                  for r in rows
+              ]
+
+          async def fetch_okx_klines(session, cfg, symbol, tf):
+              if not symbol.endswith("USDT"):
+                  return []
+              inst_id = f"{symbol[:-4]}-USDT"
+              bar = OKX_INTERVALS[tf]
+              limit = min(cfg.limits.get(tf, 180), 300)
+              url = "https://www.okx.com/api/v5/market/candles"
+              params = {"instId": inst_id, "bar": bar, "limit": str(limit)}
+              async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                  if resp.status != 200:
+                      return []
+                  payload = await resp.json(content_type=None)
+              rows = payload.get("data", []) if isinstance(payload, dict) else []
+              if not rows:
+                  return []
+              return [
+                  Candle(
+                      ts=int(r[0]),
+                      open=float(r[1]),
+                      high=float(r[2]),
+                      low=float(r[3]),
+                      close=float(r[4]),
+                      volume=float(r[5]),
+                  )
+                  for r in reversed(rows)
+              ]
+
+          async def pick_source(session, cfg):
+              # 1) Try Bybit first
+              try:
+                  url = f"{cfg.bybit_base_url}/v5/market/kline"
+                  params = {"category": cfg.bybit_category, "symbol": "BTCUSDT", "interval": "60", "limit": "5"}
+                  async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                      if resp.status == 200 and "json" in resp.headers.get("Content-Type", "").lower():
+                          d = await resp.json(content_type=None)
+                          if d.get("retCode") == 0 and d.get("result", {}).get("list"):
+                              return "bybit"
+                      else:
+                          print(f"Bybit unavailable (HTTP {resp.status}) on runner IP; switching to Binance Vision.")
+              except Exception as e:
+                  print(f"Bybit check failed ({e}); switching to Binance Vision.")
+
+              # 2) Binance Vision public market data (no US block, no API key)
+              try:
+                  rows = await fetch_binance_vision_klines(session, cfg, "BTCUSDT", "H1")
+                  if rows:
+                      return "binance_vision"
+              except Exception as e:
+                  print(f"Binance Vision check failed ({e}); trying OKX.")
+
+              return "okx"
+
+          async def fetch_klines(session, cfg, source, symbol, tf):
+              try:
+                  if source == "bybit":
+                      rows = await fetch_bybit_klines(session, cfg, symbol, tf)
+                      if rows:
+                          return rows
+                  rows = await fetch_binance_vision_klines(session, cfg, symbol, tf)
+                  if rows:
+                      return rows
+                  return await fetch_okx_klines(session, cfg, symbol, tf)
+              except Exception:
+                  return []
+
           async def main():
               cfg = Config()
               if not cfg.bot_token or not cfg.chat_id:
@@ -68,27 +182,28 @@ jobs:
                   return
               t = load_tracker()
               found = 0
+              ok_pairs = 0
+              skipped_pairs = []
               async with aiohttp.ClientSession(trust_env=True) as session:
+                  source = await pick_source(session, cfg)
+                  print(f"Data source: {source}")
+
                   btc_data = {}
                   for tf in ("H1", "M15"):
-                      try:
-                          btc_data[tf] = await fetch_bybit_klines(session, cfg, "BTCUSDT", tf)
-                      except Exception as e:
-                          print("BTCUSDT", tf, e)
-                          btc_data[tf] = []
+                      btc_data[tf] = await fetch_klines(session, cfg, source, "BTCUSDT", tf)
                       await asyncio.sleep(0.05)
 
                   for sym in cfg.symbols:
                       data = {}
                       for tf in BYBIT_FETCH_TIMEFRAMES:
-                          try:
-                              data[tf] = await fetch_bybit_klines(session, cfg, sym, tf)
-                          except Exception as e:
-                              print(sym, tf, e)
-                              data[tf] = []
-                          await asyncio.sleep(0.05)
+                          data[tf] = await fetch_klines(session, cfg, source, sym, tf)
+                          await asyncio.sleep(0.03)
                       if data.get("H1"):
                           data["H3"] = aggregate_candles_h3(data["H1"])
+                          ok_pairs += 1
+                      else:
+                          skipped_pairs.append(sym)
+                          continue
                       sig = evaluate_symbol(sym, data, cfg, tracker=t, btc_data=btc_data)
                       if sig:
                           t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key)
@@ -97,7 +212,9 @@ jobs:
                               found += 1
                               print("SIGNAL:", sym, sig.direction, sig.entry_tf)
               save_tracker(t)
-              print(f"Done. Pairs: {len(cfg.symbols)}, Signals: {found}")
+              print(f"Done. Source: {source}, OK pairs: {ok_pairs}/{len(cfg.symbols)}, Signals: {found}")
+              if skipped_pairs:
+                  print("Skipped (no spot data):", ", ".join(skipped_pairs))
 
           asyncio.run(main())
           PY
