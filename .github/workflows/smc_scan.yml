@@ -26,7 +26,7 @@ jobs:
       - name: Unpack and install
         run: |
           unzip -o smc_kuba_bot_ready.zip
-          pip install aiohttp
+          pip install aiohttp matplotlib
 
       - name: Run SMC scan
         env:
@@ -37,9 +37,9 @@ jobs:
           import asyncio, json, sys
           from pathlib import Path
           import aiohttp
-          from bot import fetch_bybit_klines, format_signal, send_telegram
-          from config import Config
-          from smc_engine import AttemptTracker, evaluate_symbol, is_trading_time_allowed
+          from bot import dispatch_signal, fetch_bybit_klines
+          from config import BYBIT_FETCH_TIMEFRAMES, Config
+          from smc_engine import AttemptTracker, aggregate_candles_h3, evaluate_symbol, is_trading_time_allowed
 
           STATE = Path("state.json")
 
@@ -64,24 +64,36 @@ jobs:
               if not cfg.bot_token or not cfg.chat_id:
                   sys.exit("Set BOT_TOKEN and CHAT_ID in GitHub Secrets")
               if not is_trading_time_allowed(cfg):
-                  print("Quiet hours 00:00-07:00, skipping scan.")
+                  print(f"Quiet hours {cfg.block_start_hour:02d}:00-{cfg.block_end_hour:02d}:00 (UTC+{cfg.tz_offset_hours}), skipping scan.")
                   return
               t = load_tracker()
               found = 0
               async with aiohttp.ClientSession(trust_env=True) as session:
+                  btc_data = {}
+                  for tf in ("H1", "M15"):
+                      try:
+                          btc_data[tf] = await fetch_bybit_klines(session, cfg, "BTCUSDT", tf)
+                      except Exception as e:
+                          print("BTCUSDT", tf, e)
+                          btc_data[tf] = []
+                      await asyncio.sleep(0.05)
+
                   for sym in cfg.symbols:
                       data = {}
-                      for tf in ("MN", "W1", "D1", "H4", "H1", "M15", "M5"):
+                      for tf in BYBIT_FETCH_TIMEFRAMES:
                           try:
                               data[tf] = await fetch_bybit_klines(session, cfg, sym, tf)
                           except Exception as e:
                               print(sym, tf, e)
                               data[tf] = []
-                          await asyncio.sleep(0.06)
-                      sig = evaluate_symbol(sym, data, cfg, tracker=t)
+                          await asyncio.sleep(0.05)
+                      if data.get("H1"):
+                          data["H3"] = aggregate_candles_h3(data["H1"])
+                      sig = evaluate_symbol(sym, data, cfg, tracker=t, btc_data=btc_data)
                       if sig:
                           t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key)
-                          if await send_telegram(session, cfg.bot_token, cfg.chat_id, format_signal(sig)):
+                          chart_candles = data.get(sig.entry_tf) or data.get("H1") or []
+                          if await dispatch_signal(session, cfg, sig, chart_candles):
                               found += 1
                               print("SIGNAL:", sym, sig.direction, sig.entry_tf)
               save_tracker(t)
