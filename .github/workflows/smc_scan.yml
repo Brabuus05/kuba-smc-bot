@@ -50,21 +50,21 @@ jobs:
           STATE = Path("state.json")
 
           BINANCE_INTERVALS = {
-              "M15": "15m",
               "H1": "1h",
               "H2": "2h",
               "H4": "4h",
               "H6": "6h",
+              "H12": "12h",
               "D1": "1d",
               "W1": "1w",
           }
 
           OKX_INTERVALS = {
-              "M15": "15m",
               "H1": "1H",
               "H2": "2H",
               "H4": "4H",
               "H6": "6H",
+              "H12": "12H",
               "D1": "1Dutc",
               "W1": "1Wutc",
           }
@@ -136,7 +136,6 @@ jobs:
               ]
 
           async def pick_source(session, cfg):
-              # 1) Try Bybit first
               try:
                   url = f"{cfg.bybit_base_url}/v5/market/kline"
                   params = {"category": cfg.bybit_category, "symbol": "BTCUSDT", "interval": "60", "limit": "5"}
@@ -150,7 +149,6 @@ jobs:
               except Exception as e:
                   print(f"Bybit check failed ({e}); switching to Binance Vision.")
 
-              # 2) Binance Vision public market data (no US block, no API key)
               try:
                   rows = await fetch_binance_vision_klines(session, cfg, "BTCUSDT", "H1")
                   if rows:
@@ -189,7 +187,7 @@ jobs:
                   print(f"Data source: {source}")
 
                   btc_data = {}
-                  for tf in ("H1", "M15"):
+                  for tf in ("H1",):
                       btc_data[tf] = await fetch_klines(session, cfg, source, "BTCUSDT", tf)
                       await asyncio.sleep(0.05)
 
