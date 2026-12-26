@@ -37,7 +37,7 @@ jobs:
           import asyncio, json, sys
           from pathlib import Path
           import aiohttp
-          from bot import dispatch_signal, fetch_bybit_klines
+          from bot import dispatch_signal_with_id, fetch_bybit_klines, send_telegram_msg
           from config import BYBIT_FETCH_TIMEFRAMES, Config
           from smc_engine import (
               AttemptTracker,
@@ -46,6 +46,7 @@ jobs:
               evaluate_symbol,
               is_trading_time_allowed,
           )
+          from trade_tracker import TradeJournal
 
           STATE = Path("state.json")
 
@@ -179,12 +180,20 @@ jobs:
                   print(f"Quiet hours {cfg.block_start_hour:02d}:00-{cfg.block_end_hour:02d}:00 (UTC+{cfg.tz_offset_hours}), skipping scan.")
                   return
               t = load_tracker()
+              journal = TradeJournal("active_trades.json")
+              journal.load()
               found = 0
+              events = 0
               ok_pairs = 0
               skipped_pairs = []
               async with aiohttp.ClientSession(trust_env=True) as session:
                   source = await pick_source(session, cfg)
                   print(f"Data source: {source}")
+
+                  async def send_reply(text, reply_to_id=None):
+                      return await send_telegram_msg(session, cfg.bot_token, cfg.chat_id, text, reply_to_id)
+
+                  await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply)
 
                   btc_data = {}
                   for tf in ("H1",):
@@ -199,6 +208,7 @@ jobs:
                       if data.get("H1"):
                           data["H3"] = aggregate_candles_h3(data["H1"])
                           ok_pairs += 1
+                          events += await journal.process_symbol(sym, data["H1"], send_reply)
                       else:
                           skipped_pairs.append(sym)
                           continue
@@ -206,11 +216,14 @@ jobs:
                       if sig:
                           t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key)
                           chart_candles = data.get(sig.entry_tf) or data.get("H1") or []
-                          if await dispatch_signal(session, cfg, sig, chart_candles):
+                          mid = await dispatch_signal_with_id(session, cfg, sig, chart_candles)
+                          if mid is not None:
+                              journal.register_signal(sig, mid)
                               found += 1
                               print("SIGNAL:", sym, sig.direction, sig.entry_tf)
               save_tracker(t)
-              print(f"Done. Source: {source}, OK pairs: {ok_pairs}/{len(cfg.symbols)}, Signals: {found}")
+              journal.save()
+              print(f"Done. Source: {source}, OK pairs: {ok_pairs}/{len(cfg.symbols)}, Signals: {found}, Events: {events}, Open: {len(journal.open_trades)}")
               if skipped_pairs:
                   print("Skipped (no spot data):", ", ".join(skipped_pairs))
 
@@ -219,10 +232,9 @@ jobs:
 
       - name: Save state
         run: |
-          if [ -f state.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add state.json
-            git diff --cached --quiet || git commit -m "chore: update scanner state"
-            git push
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f state.json ] && git add state.json || true
+          [ -f active_trades.json ] && git add active_trades.json || true
+          git diff --cached --quiet || git commit -m "chore: update scanner state"
+          git push
