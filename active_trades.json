@@ -1,0 +1,136 @@
+{
+  "open_trades": [
+    {
+      "symbol": "DOGEUSDT",
+      "direction": "BUY",
+      "entry_tf": "H2",
+      "entry_price": 0.0492,
+      "stop_loss": 0.04849282,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.04991,
+          "rr": 1.0
+        },
+        {
+          "num": 2,
+          "price": 0.05029,
+          "rr": 1.54
+        },
+        {
+          "num": 3,
+          "price": 0.05044,
+          "rr": 1.75
+        },
+        {
+          "num": 4,
+          "price": 0.05062,
+          "rr": 2.01
+        },
+        {
+          "num": 5,
+          "price": 0.05081,
+          "rr": 2.28
+        },
+        {
+          "num": 6,
+          "price": 0.05108,
+          "rr": 2.66
+        },
+        {
+          "num": 7,
+          "price": 0.05138,
+          "rr": 3.08
+        },
+        {
+          "num": 8,
+          "price": 0.05156,
+          "rr": 3.34
+        },
+        {
+          "num": 9,
+          "price": 0.0526,
+          "rr": 4.81
+        },
+        {
+          "num": 10,
+          "price": 0.0562718,
+          "rr": 10.0
+        }
+      ],
+      "hit_tps": [],
+      "sl_moved_to_be": false,
+      "created_ts": 1798257600000,
+      "last_checked_ts": 1798257600000,
+      "message_id": 4
+    },
+    {
+      "symbol": "ADAUSDT",
+      "direction": "BUY",
+      "entry_tf": "H2",
+      "entry_price": 0.1276,
+      "stop_loss": 0.1250494,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.1307,
+          "rr": 1.22
+        },
+        {
+          "num": 2,
+          "price": 0.1313,
+          "rr": 1.45
+        },
+        {
+          "num": 3,
+          "price": 0.1317,
+          "rr": 1.61
+        },
+        {
+          "num": 4,
+          "price": 0.1325,
+          "rr": 1.92
+        },
+        {
+          "num": 5,
+          "price": 0.1335,
+          "rr": 2.31
+        },
+        {
+          "num": 6,
+          "price": 0.1343,
+          "rr": 2.63
+        },
+        {
+          "num": 7,
+          "price": 0.1356,
+          "rr": 3.14
+        },
+        {
+          "num": 8,
+          "price": 0.1365,
+          "rr": 3.49
+        },
+        {
+          "num": 9,
+          "price": 0.1443,
+          "rr": 6.55
+        },
+        {
+          "num": 10,
+          "price": 0.1475,
+          "rr": 7.8
+        }
+      ],
+      "hit_tps": [],
+      "sl_moved_to_be": false,
+      "created_ts": 1798257600000,
+      "last_checked_ts": 1798257600000,
+      "message_id": 5
+    }
+  ],
+  "closed_batch": [],
+  "total_closed": 0,
+  "last_notice_date": "",
+  "last_greeting_date": ""
+}
