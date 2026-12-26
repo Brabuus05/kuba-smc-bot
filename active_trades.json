@@ -61,7 +61,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 4
     },
     {
@@ -125,7 +125,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 5
     },
     {
@@ -189,7 +189,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 7
     },
     {
@@ -253,7 +253,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 8
     },
     {
@@ -292,7 +292,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798264800000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 9
     },
     {
@@ -346,7 +346,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 10
     },
     {
@@ -410,7 +410,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 11
     },
     {
@@ -474,7 +474,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 12
     },
     {
@@ -538,7 +538,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 13
     },
     {
@@ -602,7 +602,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 14
     },
     {
@@ -666,7 +666,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 15
     },
     {
@@ -730,8 +730,121 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798286400000,
+      "last_checked_ts": 1798290000000,
       "message_id": 16
+    },
+    {
+      "symbol": "VETUSDT",
+      "direction": "BUY",
+      "entry_tf": "H2",
+      "entry_price": 0.004438,
+      "stop_loss": 0.0041417,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.004786,
+          "rr": 1.17
+        },
+        {
+          "num": 2,
+          "price": 0.004813,
+          "rr": 1.27
+        },
+        {
+          "num": 3,
+          "price": 0.004839,
+          "rr": 1.35
+        },
+        {
+          "num": 4,
+          "price": 0.004851,
+          "rr": 1.39
+        },
+        {
+          "num": 5,
+          "price": 0.005066,
+          "rr": 2.12
+        },
+        {
+          "num": 6,
+          "price": 0.005092,
+          "rr": 2.21
+        },
+        {
+          "num": 7,
+          "price": 0.005171,
+          "rr": 2.47
+        },
+        {
+          "num": 8,
+          "price": 0.005995,
+          "rr": 5.25
+        },
+        {
+          "num": 9,
+          "price": 0.00618,
+          "rr": 5.88
+        },
+        {
+          "num": 10,
+          "price": 0.007401,
+          "rr": 10.0
+        }
+      ],
+      "hit_tps": [],
+      "sl_moved_to_be": false,
+      "created_ts": 1798286400000,
+      "last_checked_ts": 1798286400000,
+      "message_id": 17
+    },
+    {
+      "symbol": "RAYUSDT",
+      "direction": "BUY",
+      "entry_tf": "H2",
+      "entry_price": 1.3464,
+      "stop_loss": 1.2238474,
+      "targets": [
+        {
+          "num": 1,
+          "price": 1.4718,
+          "rr": 1.02
+        },
+        {
+          "num": 2,
+          "price": 1.79,
+          "rr": 3.62
+        },
+        {
+          "num": 3,
+          "price": 1.8648,
+          "rr": 4.23
+        },
+        {
+          "num": 4,
+          "price": 1.9257,
+          "rr": 4.73
+        },
+        {
+          "num": 5,
+          "price": 2.0873,
+          "rr": 6.05
+        },
+        {
+          "num": 6,
+          "price": 2.3561,
+          "rr": 8.24
+        },
+        {
+          "num": 7,
+          "price": 2.571926,
+          "rr": 10.0
+        }
+      ],
+      "hit_tps": [],
+      "sl_moved_to_be": false,
+      "created_ts": 1798286400000,
+      "last_checked_ts": 1798286400000,
+      "message_id": 18
     }
   ],
   "closed_batch": [],
