@@ -197,7 +197,10 @@ jobs:
                   async def send_reply(text, reply_to_id=None):
                       return await send_telegram_msg(session, cfg.bot_token, cfg.chat_id, text, reply_to_id)
 
-                  await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply)
+                  async def send_photo_reply(photo_path, caption, reply_to_id=None):
+                      return await send_telegram_photo_msg(session, cfg.bot_token, cfg.chat_id, photo_path, caption, reply_to_id)
+
+                  await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply, send_photo_fn=send_photo_reply)
 
                   btc_data = {}
                   for tf in ("H1",):
@@ -212,7 +215,7 @@ jobs:
                       if data.get("H1"):
                           data["H3"] = aggregate_candles_h3(data["H1"])
                           ok_pairs += 1
-                          events += await journal.process_symbol(sym, data["H1"], send_reply)
+                          events += await journal.process_symbol(sym, data.get("M15") or data["H1"], send_reply, send_photo_fn=send_photo_reply)
                       else:
                           skipped_pairs.append(sym)
                           continue
