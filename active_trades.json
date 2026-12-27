@@ -61,7 +61,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 5
     },
     {
@@ -125,7 +125,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 8
     },
     {
@@ -166,79 +166,8 @@
       ],
       "sl_moved_to_be": false,
       "created_ts": 1798264800000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 9
-    },
-    {
-      "symbol": "STRKUSDT",
-      "direction": "BUY",
-      "entry_tf": "H1",
-      "entry_price": 0.06069,
-      "stop_loss": 0.05916144,
-      "targets": [
-        {
-          "num": 1,
-          "price": 0.0635,
-          "rr": 1.84
-        },
-        {
-          "num": 2,
-          "price": 0.06367,
-          "rr": 1.95
-        },
-        {
-          "num": 3,
-          "price": 0.06387,
-          "rr": 2.08
-        },
-        {
-          "num": 4,
-          "price": 0.06431,
-          "rr": 2.37
-        },
-        {
-          "num": 5,
-          "price": 0.06601,
-          "rr": 3.48
-        },
-        {
-          "num": 6,
-          "price": 0.06681,
-          "rr": 4.0
-        },
-        {
-          "num": 7,
-          "price": 0.06841,
-          "rr": 5.05
-        },
-        {
-          "num": 8,
-          "price": 0.0728,
-          "rr": 7.92
-        },
-        {
-          "num": 9,
-          "price": 0.073,
-          "rr": 8.05
-        },
-        {
-          "num": 10,
-          "price": 0.0759756,
-          "rr": 10.0
-        }
-      ],
-      "hit_tps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "sl_moved_to_be": true,
-      "created_ts": 1798279200000,
-      "last_checked_ts": 1798380000000,
-      "message_id": 12
     },
     {
       "symbol": "SUIUSDT",
@@ -301,7 +230,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 13
     },
     {
@@ -365,7 +294,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 16
     },
     {
@@ -429,7 +358,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798286400000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 17
     },
     {
@@ -503,7 +432,7 @@
       "be_tp_index": 1,
       "sl_moved_to_be": false,
       "created_ts": 1798353000000,
-      "last_checked_ts": 1798380000000,
+      "last_checked_ts": 1798383600000,
       "message_id": 44
     }
   ],
@@ -549,9 +478,16 @@
       "outcome": "BE_PARTIAL",
       "max_tp": 6,
       "total_tps": 10
+    },
+    {
+      "symbol": "STRKUSDT",
+      "direction": "BUY",
+      "outcome": "BE_PARTIAL",
+      "max_tp": 6,
+      "total_tps": 10
     }
   ],
-  "total_closed": 6,
+  "total_closed": 7,
   "last_notice_date": "",
   "last_greeting_date": "2026-12-27"
 }
