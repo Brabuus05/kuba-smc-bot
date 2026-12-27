@@ -51,6 +51,7 @@ jobs:
           STATE = Path("state.json")
 
           BINANCE_INTERVALS = {
+              "M15": "15m",
               "H1": "1h",
               "H2": "2h",
               "H4": "4h",
@@ -61,6 +62,7 @@ jobs:
           }
 
           OKX_INTERVALS = {
+              "M15": "15m",
               "H1": "1H",
               "H2": "2H",
               "H4": "4H",
@@ -77,6 +79,7 @@ jobs:
                   t.entries_by_idm = dict(d.get("entries_by_idm", {}))
                   t.idms_by_htf_fvg = {k: set(v) for k, v in d.get("idms_by_htf_fvg", {}).items()}
                   t.sent_signals = set(d.get("sent_signals", []))
+                  t.daily_signals = dict(d.get("daily_signals", {}))
               return t
 
           def save_tracker(t):
@@ -84,6 +87,7 @@ jobs:
                   "entries_by_idm": dict(list(t.entries_by_idm.items())[-500:]),
                   "idms_by_htf_fvg": {k: sorted(v)[-10:] for k, v in list(t.idms_by_htf_fvg.items())[-500:]},
                   "sent_signals": sorted(t.sent_signals)[-1000:],
+                  "daily_signals": dict(list(t.daily_signals.items())[-200:]),
               }, ensure_ascii=False, indent=2), encoding="utf-8")
 
           async def fetch_binance_vision_klines(session, cfg, symbol, tf):
@@ -214,7 +218,9 @@ jobs:
                           continue
                       sig = evaluate_symbol(sym, data, cfg, tracker=t, btc_data=btc_data)
                       if sig:
-                          t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key)
+                          from datetime import datetime, timedelta, timezone
+                          msk_day = (datetime.now(timezone.utc) + timedelta(hours=cfg.tz_offset_hours)).strftime("%Y-%m-%d")
+                          t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key, symbol=sym, day_str=msk_day)
                           chart_candles = data.get(sig.entry_tf) or data.get("H1") or []
                           mid = await dispatch_signal_with_id(session, cfg, sig, chart_candles)
                           if mid is not None:
