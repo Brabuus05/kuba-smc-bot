@@ -61,7 +61,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 5
     },
     {
@@ -125,7 +125,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798257600000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 8
     },
     {
@@ -161,10 +161,12 @@
           "rr": 10.0
         }
       ],
-      "hit_tps": [],
+      "hit_tps": [
+        1
+      ],
       "sl_moved_to_be": false,
       "created_ts": 1798264800000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 9
     },
     {
@@ -215,10 +217,15 @@
           "rr": 10.0
         }
       ],
-      "hit_tps": [],
-      "sl_moved_to_be": false,
+      "hit_tps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "sl_moved_to_be": true,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 10
     },
     {
@@ -279,10 +286,17 @@
           "rr": 10.0
         }
       ],
-      "hit_tps": [],
-      "sl_moved_to_be": false,
+      "hit_tps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "sl_moved_to_be": true,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 12
     },
     {
@@ -346,7 +360,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 13
     },
     {
@@ -407,10 +421,17 @@
           "rr": 10.0
         }
       ],
-      "hit_tps": [],
-      "sl_moved_to_be": false,
+      "hit_tps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "sl_moved_to_be": true,
       "created_ts": 1798279200000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 14
     },
     {
@@ -474,7 +495,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798272000000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 16
     },
     {
@@ -538,7 +559,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798286400000,
-      "last_checked_ts": 1798347600000,
+      "last_checked_ts": 1798351200000,
       "message_id": 17
     },
     {
@@ -589,6 +610,31 @@
       "created_ts": 1798286400000,
       "last_checked_ts": 1798315200000,
       "message_id": 18
+    },
+    {
+      "symbol": "SANDUSDT",
+      "direction": "SELL",
+      "entry_tf": "M15",
+      "entry_price": 0.02833,
+      "stop_loss": 0.028968,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.027935,
+          "rr": 0.62
+        },
+        {
+          "num": 2,
+          "price": 0.02754,
+          "rr": 1.24
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 1,
+      "sl_moved_to_be": false,
+      "created_ts": 1798353000000,
+      "last_checked_ts": 1798353000000,
+      "message_id": 44
     }
   ],
   "closed_batch": [
@@ -623,5 +669,5 @@
   ],
   "total_closed": 4,
   "last_notice_date": "",
-  "last_greeting_date": "2026-12-26"
+  "last_greeting_date": "2026-12-27"
 }
