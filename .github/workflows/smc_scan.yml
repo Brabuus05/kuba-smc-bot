@@ -42,7 +42,6 @@ jobs:
           from smc_engine import (
               AttemptTracker,
               Candle,
-              aggregate_candles_h3,
               evaluate_symbol,
               is_trading_time_allowed,
           )
@@ -203,7 +202,7 @@ jobs:
                   await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply, send_photo_fn=send_photo_reply)
 
                   btc_data = {}
-                  for tf in ("H1",):
+                  for tf in ("H1", "M15"):
                       btc_data[tf] = await fetch_klines(session, cfg, source, "BTCUSDT", tf)
                       await asyncio.sleep(0.05)
 
@@ -213,7 +212,6 @@ jobs:
                           data[tf] = await fetch_klines(session, cfg, source, sym, tf)
                           await asyncio.sleep(0.03)
                       if data.get("H1"):
-                          data["H3"] = aggregate_candles_h3(data["H1"])
                           ok_pairs += 1
                           events += await journal.process_symbol(sym, data.get("M15") or data["H1"], send_reply, send_photo_fn=send_photo_reply)
                       else:
