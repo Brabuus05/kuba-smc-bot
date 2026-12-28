@@ -37,7 +37,7 @@ jobs:
           import asyncio, json, sys
           from pathlib import Path
           import aiohttp
-          from bot import dispatch_signal_with_id, fetch_bybit_klines, send_telegram_msg
+          from bot import dispatch_signal_with_id, fetch_bybit_klines, send_telegram_msg, send_telegram_photo_msg
           from config import BYBIT_FETCH_TIMEFRAMES, Config
           from smc_engine import (
               AttemptTracker,
