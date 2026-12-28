@@ -1,0 +1,247 @@
+name: Kuba SMC Scanner
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kuba-smc-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Unpack and install
+        run: |
+          unzip -o smc_kuba_bot_ready.zip
+          pip install aiohttp matplotlib
+
+      - name: Run SMC scan
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          python - << 'PY'
+          import asyncio, json, sys
+          from pathlib import Path
+          import aiohttp
+          from bot import dispatch_signal_with_id, fetch_bybit_klines, send_telegram_msg, send_telegram_photo_msg
+          from config import BYBIT_FETCH_TIMEFRAMES, Config
+          from smc_engine import (
+              AttemptTracker,
+              Candle,
+              evaluate_symbol,
+              is_trading_time_allowed,
+          )
+          from trade_tracker import TradeJournal
+
+          STATE = Path("state.json")
+
+          BINANCE_INTERVALS = {
+              "M15": "15m",
+              "H1": "1h",
+              "H2": "2h",
+              "H4": "4h",
+              "H6": "6h",
+              "H12": "12h",
+              "D1": "1d",
+              "W1": "1w",
+          }
+
+          OKX_INTERVALS = {
+              "M15": "15m",
+              "H1": "1H",
+              "H2": "2H",
+              "H4": "4H",
+              "H6": "6H",
+              "H12": "12H",
+              "D1": "1Dutc",
+              "W1": "1Wutc",
+          }
+
+          def load_tracker():
+              t = AttemptTracker()
+              if STATE.exists():
+                  d = json.loads(STATE.read_text(encoding="utf-8"))
+                  t.entries_by_idm = dict(d.get("entries_by_idm", {}))
+                  t.idms_by_htf_fvg = {k: set(v) for k, v in d.get("idms_by_htf_fvg", {}).items()}
+                  t.sent_signals = set(d.get("sent_signals", []))
+                  t.daily_signals = dict(d.get("daily_signals", {}))
+              return t
+
+          def save_tracker(t):
+              STATE.write_text(json.dumps({
+                  "entries_by_idm": dict(list(t.entries_by_idm.items())[-500:]),
+                  "idms_by_htf_fvg": {k: sorted(v)[-10:] for k, v in list(t.idms_by_htf_fvg.items())[-500:]},
+                  "sent_signals": sorted(t.sent_signals)[-1000:],
+                  "daily_signals": dict(list(t.daily_signals.items())[-200:]),
+              }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          async def fetch_binance_vision_klines(session, cfg, symbol, tf):
+              interval = BINANCE_INTERVALS[tf]
+              limit = min(cfg.limits.get(tf, 180), 1000)
+              url = "https://data-api.binance.vision/api/v3/klines"
+              params = {"symbol": symbol, "interval": interval, "limit": str(limit)}
+              async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                  if resp.status != 200:
+                      return []
+                  rows = await resp.json(content_type=None)
+              if not isinstance(rows, list) or not rows:
+                  return []
+              return [
+                  Candle(
+                      ts=int(r[0]),
+                      open=float(r[1]),
+                      high=float(r[2]),
+                      low=float(r[3]),
+                      close=float(r[4]),
+                      volume=float(r[5]),
+                  )
+                  for r in rows
+              ]
+
+          async def fetch_okx_klines(session, cfg, symbol, tf):
+              if not symbol.endswith("USDT"):
+                  return []
+              inst_id = f"{symbol[:-4]}-USDT"
+              bar = OKX_INTERVALS[tf]
+              limit = min(cfg.limits.get(tf, 180), 300)
+              url = "https://www.okx.com/api/v5/market/candles"
+              params = {"instId": inst_id, "bar": bar, "limit": str(limit)}
+              async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                  if resp.status != 200:
+                      return []
+                  payload = await resp.json(content_type=None)
+              rows = payload.get("data", []) if isinstance(payload, dict) else []
+              if not rows:
+                  return []
+              return [
+                  Candle(
+                      ts=int(r[0]),
+                      open=float(r[1]),
+                      high=float(r[2]),
+                      low=float(r[3]),
+                      close=float(r[4]),
+                      volume=float(r[5]),
+                  )
+                  for r in reversed(rows)
+              ]
+
+          async def pick_source(session, cfg):
+              try:
+                  url = f"{cfg.bybit_base_url}/v5/market/kline"
+                  params = {"category": cfg.bybit_category, "symbol": "BTCUSDT", "interval": "60", "limit": "5"}
+                  async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                      if resp.status == 200 and "json" in resp.headers.get("Content-Type", "").lower():
+                          d = await resp.json(content_type=None)
+                          if d.get("retCode") == 0 and d.get("result", {}).get("list"):
+                              return "bybit"
+                      else:
+                          print(f"Bybit unavailable (HTTP {resp.status}) on runner IP; switching to Binance Vision.")
+              except Exception as e:
+                  print(f"Bybit check failed ({e}); switching to Binance Vision.")
+
+              try:
+                  rows = await fetch_binance_vision_klines(session, cfg, "BTCUSDT", "H1")
+                  if rows:
+                      return "binance_vision"
+              except Exception as e:
+                  print(f"Binance Vision check failed ({e}); trying OKX.")
+
+              return "okx"
+
+          async def fetch_klines(session, cfg, source, symbol, tf):
+              try:
+                  if source == "bybit":
+                      rows = await fetch_bybit_klines(session, cfg, symbol, tf)
+                      if rows:
+                          return rows
+                  rows = await fetch_binance_vision_klines(session, cfg, symbol, tf)
+                  if rows:
+                      return rows
+                  return await fetch_okx_klines(session, cfg, symbol, tf)
+              except Exception:
+                  return []
+
+          async def main():
+              cfg = Config()
+              if not cfg.bot_token or not cfg.chat_id:
+                  sys.exit("Set BOT_TOKEN and CHAT_ID in GitHub Secrets")
+              if not is_trading_time_allowed(cfg):
+                  print(f"Quiet hours {cfg.block_start_hour:02d}:00-{cfg.block_end_hour:02d}:00 (UTC+{cfg.tz_offset_hours}), skipping scan.")
+                  return
+              t = load_tracker()
+              journal = TradeJournal("active_trades.json")
+              journal.load()
+              found = 0
+              events = 0
+              ok_pairs = 0
+              skipped_pairs = []
+              async with aiohttp.ClientSession(trust_env=True) as session:
+                  source = await pick_source(session, cfg)
+                  print(f"Data source: {source}")
+
+                  async def send_reply(text, reply_to_id=None):
+                      return await send_telegram_msg(session, cfg.bot_token, cfg.chat_id, text, reply_to_id)
+
+                  async def send_photo_reply(photo_path, caption, reply_to_id=None):
+                      return await send_telegram_photo_msg(session, cfg.bot_token, cfg.chat_id, photo_path, caption, reply_to_id)
+
+                  await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply, send_photo_fn=send_photo_reply)
+
+                  btc_data = {}
+                  for tf in ("H1", "M15"):
+                      btc_data[tf] = await fetch_klines(session, cfg, source, "BTCUSDT", tf)
+                      await asyncio.sleep(0.05)
+
+                  for sym in cfg.symbols:
+                      data = {}
+                      for tf in BYBIT_FETCH_TIMEFRAMES:
+                          data[tf] = await fetch_klines(session, cfg, source, sym, tf)
+                          await asyncio.sleep(0.03)
+                      if data.get("H1"):
+                          ok_pairs += 1
+                          events += await journal.process_symbol(sym, data.get("M15") or data["H1"], send_reply, send_photo_fn=send_photo_reply)
+                      else:
+                          skipped_pairs.append(sym)
+                          continue
+                      sig = evaluate_symbol(sym, data, cfg, tracker=t, btc_data=btc_data)
+                      if sig:
+                          from datetime import datetime, timedelta, timezone
+                          msk_day = (datetime.now(timezone.utc) + timedelta(hours=cfg.tz_offset_hours)).strftime("%Y-%m-%d")
+                          t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key, symbol=sym, day_str=msk_day)
+                          chart_candles = data.get(sig.entry_tf) or data.get("H1") or []
+                          mid = await dispatch_signal_with_id(session, cfg, sig, chart_candles)
+                          if mid is not None:
+                              journal.register_signal(sig, mid)
+                              found += 1
+                              print("SIGNAL:", sym, sig.direction, sig.entry_tf)
+              save_tracker(t)
+              journal.save()
+              print(f"Done. Source: {source}, OK pairs: {ok_pairs}/{len(cfg.symbols)}, Signals: {found}, Events: {events}, Open: {len(journal.open_trades)}")
+              if skipped_pairs:
+                  print("Skipped (no spot data):", ", ".join(skipped_pairs))
+
+          asyncio.run(main())
+          PY
+
+      - name: Save state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f state.json ] && git add state.json || true
+          [ -f active_trades.json ] && git add active_trades.json || true
+          git diff --cached --quiet || git commit -m "chore: update scanner state"
+          git push
