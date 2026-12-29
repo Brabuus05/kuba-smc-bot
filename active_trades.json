@@ -48,6 +48,66 @@
       "created_ts": 1798286400000,
       "last_checked_ts": 1798315200000,
       "message_id": 18
+    },
+    {
+      "symbol": "XRPUSDT",
+      "direction": "BUY",
+      "entry_tf": "H1",
+      "entry_price": 0.7623,
+      "stop_loss": 0.741272,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.7737345,
+          "rr": 0.54
+        },
+        {
+          "num": 2,
+          "price": 0.785169,
+          "rr": 1.09
+        },
+        {
+          "num": 3,
+          "price": 0.7966035,
+          "rr": 1.63
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 1,
+      "sl_moved_to_be": false,
+      "created_ts": 1798531200000,
+      "last_checked_ts": 1798531200000,
+      "message_id": 73
+    },
+    {
+      "symbol": "AXSUSDT",
+      "direction": "BUY",
+      "entry_tf": "H1",
+      "entry_price": 0.517,
+      "stop_loss": 0.50372,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.524755,
+          "rr": 0.58
+        },
+        {
+          "num": 2,
+          "price": 0.53251,
+          "rr": 1.17
+        },
+        {
+          "num": 3,
+          "price": 0.540265,
+          "rr": 1.75
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 1,
+      "sl_moved_to_be": false,
+      "created_ts": 1798531200000,
+      "last_checked_ts": 1798531200000,
+      "message_id": 74
     }
   ],
   "closed_batch": [
