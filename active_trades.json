@@ -76,7 +76,7 @@
       "be_tp_index": 1,
       "sl_moved_to_be": false,
       "created_ts": 1798531200000,
-      "last_checked_ts": 1798567200000,
+      "last_checked_ts": 1798569900000,
       "message_id": 73
     },
     {
@@ -106,7 +106,7 @@
       "be_tp_index": 1,
       "sl_moved_to_be": false,
       "created_ts": 1798531200000,
-      "last_checked_ts": 1798567200000,
+      "last_checked_ts": 1798569900000,
       "message_id": 74
     },
     {
@@ -139,8 +139,38 @@
       "be_tp_index": 1,
       "sl_moved_to_be": true,
       "created_ts": 1798542000000,
-      "last_checked_ts": 1798567200000,
+      "last_checked_ts": 1798569900000,
       "message_id": 75
+    },
+    {
+      "symbol": "ARUSDT",
+      "direction": "BUY",
+      "entry_tf": "H1",
+      "entry_price": 2.04,
+      "stop_loss": 1.97176,
+      "targets": [
+        {
+          "num": 1,
+          "price": 2.0706,
+          "rr": 0.45
+        },
+        {
+          "num": 2,
+          "price": 2.1012,
+          "rr": 0.9
+        },
+        {
+          "num": 3,
+          "price": 2.1318,
+          "rr": 1.35
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 1,
+      "sl_moved_to_be": false,
+      "created_ts": 1798567200000,
+      "last_checked_ts": 1798567200000,
+      "message_id": 78
     }
   ],
   "closed_batch": [
