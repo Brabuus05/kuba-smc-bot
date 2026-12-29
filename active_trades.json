@@ -76,7 +76,7 @@
       "be_tp_index": 1,
       "sl_moved_to_be": false,
       "created_ts": 1798531200000,
-      "last_checked_ts": 1798539300000,
+      "last_checked_ts": 1798542900000,
       "message_id": 73
     },
     {
@@ -106,8 +106,38 @@
       "be_tp_index": 1,
       "sl_moved_to_be": false,
       "created_ts": 1798531200000,
-      "last_checked_ts": 1798539300000,
+      "last_checked_ts": 1798542900000,
       "message_id": 74
+    },
+    {
+      "symbol": "PENDLEUSDT",
+      "direction": "SELL",
+      "entry_tf": "H1",
+      "entry_price": 0.99,
+      "stop_loss": 1.0149,
+      "targets": [
+        {
+          "num": 1,
+          "price": 0.97515,
+          "rr": 0.6
+        },
+        {
+          "num": 2,
+          "price": 0.9603,
+          "rr": 1.19
+        },
+        {
+          "num": 3,
+          "price": 0.94545,
+          "rr": 1.79
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 1,
+      "sl_moved_to_be": false,
+      "created_ts": 1798542000000,
+      "last_checked_ts": 1798542000000,
+      "message_id": 75
     }
   ],
   "closed_batch": [
