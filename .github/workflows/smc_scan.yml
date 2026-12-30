@@ -35,6 +35,7 @@ jobs:
         run: |
           python - << 'PY'
           import asyncio, json, sys
+          from datetime import datetime, timedelta, timezone
           from pathlib import Path
           import aiohttp
           from bot import dispatch_signal_with_id, fetch_bybit_klines, send_telegram_msg, send_telegram_photo_msg
@@ -42,6 +43,7 @@ jobs:
           from smc_engine import (
               AttemptTracker,
               Candle,
+              aggregate_candles_h3,
               evaluate_symbol,
               is_trading_time_allowed,
           )
@@ -86,7 +88,7 @@ jobs:
                   "entries_by_idm": dict(list(t.entries_by_idm.items())[-500:]),
                   "idms_by_htf_fvg": {k: sorted(v)[-10:] for k, v in list(t.idms_by_htf_fvg.items())[-500:]},
                   "sent_signals": sorted(t.sent_signals)[-1000:],
-                  "daily_signals": dict(list(t.daily_signals.items())[-200:]),
+                  "daily_signals": dict(list(t.daily_signals.items())[-400:]),
               }, ensure_ascii=False, indent=2), encoding="utf-8")
 
           async def fetch_binance_vision_klines(session, cfg, symbol, tf):
@@ -179,9 +181,8 @@ jobs:
               cfg = Config()
               if not cfg.bot_token or not cfg.chat_id:
                   sys.exit("Set BOT_TOKEN and CHAT_ID in GitHub Secrets")
-              if not is_trading_time_allowed(cfg):
-                  print(f"Quiet hours {cfg.block_start_hour:02d}:00-{cfg.block_end_hour:02d}:00 (UTC+{cfg.tz_offset_hours}), skipping scan.")
-                  return
+
+              search_enabled = is_trading_time_allowed(cfg)
               t = load_tracker()
               journal = TradeJournal("active_trades.json")
               journal.load()
@@ -189,9 +190,10 @@ jobs:
               events = 0
               ok_pairs = 0
               skipped_pairs = []
+
               async with aiohttp.ClientSession(trust_env=True) as session:
                   source = await pick_source(session, cfg)
-                  print(f"Data source: {source}")
+                  print(f"Data source: {source} | New signal search: {'ON' if search_enabled else 'PAUSED (24/7 tracking ON)'}")
 
                   async def send_reply(text, reply_to_id=None):
                       return await send_telegram_msg(session, cfg.bot_token, cfg.chat_id, text, reply_to_id)
@@ -199,8 +201,27 @@ jobs:
                   async def send_photo_reply(photo_path, caption, reply_to_id=None):
                       return await send_telegram_photo_msg(session, cfg.bot_token, cfg.chat_id, photo_path, caption, reply_to_id)
 
-                  await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply, send_photo_fn=send_photo_reply)
+                  # 1. Приветствие (раз в день, только в рабочее окно 08:00–23:00 МСК)
+                  if search_enabled:
+                      await journal.maybe_send_daily_notice(cfg.tz_offset_hours, send_reply, send_photo_fn=send_photo_reply)
 
+                  # 2. Круглосуточный (24/7) трекинг открытых сделок — НЕ прерывается ночью!
+                  if not search_enabled:
+                      for sym in sorted(journal.active_symbols()):
+                          m15 = await fetch_klines(session, cfg, source, sym, "M15")
+                          if not m15:
+                              m15 = await fetch_klines(session, cfg, source, sym, "H1")
+                          if m15:
+                              ok_pairs += 1
+                              events += await journal.process_symbol(sym, m15, send_reply, send_photo_fn=send_photo_reply)
+                          await asyncio.sleep(0.05)
+                      await journal.maybe_emit_10day_report(send_reply, report_interval_days=cfg.report_interval_days)
+                      save_tracker(t)
+                      journal.save()
+                      print(f"Night 24/7 tracking done. Source: {source}, Tracked pairs: {ok_pairs}, Events: {events}, Open: {len(journal.open_trades)}")
+                      return
+
+                  # 3. Полный скан в рабочее окно (08:00–23:00 МСК)
                   btc_data = {}
                   for tf in ("H1", "M15"):
                       btc_data[tf] = await fetch_klines(session, cfg, source, "BTCUSDT", tf)
@@ -213,21 +234,37 @@ jobs:
                           await asyncio.sleep(0.03)
                       if data.get("H1"):
                           ok_pairs += 1
+                          data["H3"] = aggregate_candles_h3(data["H1"])
                           events += await journal.process_symbol(sym, data.get("M15") or data["H1"], send_reply, send_photo_fn=send_photo_reply)
                       else:
                           skipped_pairs.append(sym)
                           continue
-                      sig = evaluate_symbol(sym, data, cfg, tracker=t, btc_data=btc_data)
+
+                      sig = evaluate_symbol(
+                          sym,
+                          data,
+                          cfg,
+                          tracker=t,
+                          btc_data=btc_data,
+                          active_symbols=journal.active_symbols(),
+                      )
                       if sig:
-                          from datetime import datetime, timedelta, timezone
+                          if sig.signal_key in t.sent_signals:
+                              continue
                           msk_day = (datetime.now(timezone.utc) + timedelta(hours=cfg.tz_offset_hours)).strftime("%Y-%m-%d")
-                          t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key, symbol=sym, day_str=msk_day)
                           chart_candles = data.get(sig.entry_tf) or data.get("H1") or []
                           mid = await dispatch_signal_with_id(session, cfg, sig, chart_candles)
                           if mid is not None:
+                              t.record_entry(sig.htf_key, sig.idm_key, sig.signal_key, symbol=sym, day_str=msk_day)
                               journal.register_signal(sig, mid)
+                              save_tracker(t)
+                              journal.save()
                               found += 1
                               print("SIGNAL:", sym, sig.direction, sig.entry_tf)
+
+                  # 4. Автоотчёт каждые 10 дней
+                  await journal.maybe_emit_10day_report(send_reply, report_interval_days=cfg.report_interval_days)
+
               save_tracker(t)
               journal.save()
               print(f"Done. Source: {source}, OK pairs: {ok_pairs}/{len(cfg.symbols)}, Signals: {found}, Events: {events}, Open: {len(journal.open_trades)}")
