@@ -43,7 +43,6 @@ jobs:
           from smc_engine import (
               AttemptTracker,
               Candle,
-              aggregate_candles_h3,
               evaluate_symbol,
               is_trading_time_allowed,
           )
@@ -54,7 +53,6 @@ jobs:
           BINANCE_INTERVALS = {
               "M15": "15m",
               "H1": "1h",
-              "H2": "2h",
               "H4": "4h",
               "H6": "6h",
               "H12": "12h",
@@ -65,7 +63,6 @@ jobs:
           OKX_INTERVALS = {
               "M15": "15m",
               "H1": "1H",
-              "H2": "2H",
               "H4": "4H",
               "H6": "6H",
               "H12": "12H",
@@ -234,7 +231,6 @@ jobs:
                           await asyncio.sleep(0.03)
                       if data.get("H1"):
                           ok_pairs += 1
-                          data["H3"] = aggregate_candles_h3(data["H1"])
                           events += await journal.process_symbol(sym, data.get("M15") or data["H1"], send_reply, send_photo_fn=send_photo_reply)
                       else:
                           skipped_pairs.append(sym)
