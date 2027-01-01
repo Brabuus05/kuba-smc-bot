@@ -1,55 +1,6 @@
 {
   "open_trades": [
     {
-      "symbol": "RAYUSDT",
-      "direction": "BUY",
-      "entry_tf": "H2",
-      "entry_price": 1.3464,
-      "stop_loss": 1.2238474,
-      "targets": [
-        {
-          "num": 1,
-          "price": 1.4718,
-          "rr": 1.02
-        },
-        {
-          "num": 2,
-          "price": 1.79,
-          "rr": 3.62
-        },
-        {
-          "num": 3,
-          "price": 1.8648,
-          "rr": 4.23
-        },
-        {
-          "num": 4,
-          "price": 1.9257,
-          "rr": 4.73
-        },
-        {
-          "num": 5,
-          "price": 2.0873,
-          "rr": 6.05
-        },
-        {
-          "num": 6,
-          "price": 2.3561,
-          "rr": 8.24
-        },
-        {
-          "num": 7,
-          "price": 2.571926,
-          "rr": 10.0
-        }
-      ],
-      "hit_tps": [],
-      "sl_moved_to_be": false,
-      "created_ts": 1798286400000,
-      "last_checked_ts": 1798841700000,
-      "message_id": 18
-    },
-    {
       "symbol": "ZECUSDT",
       "direction": "SELL",
       "entry_tf": "M15",
@@ -80,7 +31,7 @@
       "sl_moved_to_be": true,
       "be_sent": true,
       "created_ts": 1798820100000,
-      "last_checked_ts": 1798841700000,
+      "last_checked_ts": 1798843500000,
       "message_id": 129
     }
   ],
@@ -175,6 +126,15 @@
       "total_tps": 5,
       "pnl_pct": -2.5,
       "closed_ts": 1798730913
+    },
+    {
+      "symbol": "RAYUSDT",
+      "direction": "BUY",
+      "outcome": "LOSS_SL",
+      "max_tp": 0,
+      "total_tps": 7,
+      "pnl_pct": -9.1,
+      "closed_ts": 1798843989
     }
   ],
   "closed_history": [
@@ -240,6 +200,15 @@
       "total_tps": 5,
       "pnl_pct": -2.5,
       "closed_ts": 1798730913
+    },
+    {
+      "symbol": "RAYUSDT",
+      "direction": "BUY",
+      "outcome": "LOSS_SL",
+      "max_tp": 0,
+      "total_tps": 7,
+      "pnl_pct": -9.1,
+      "closed_ts": 1798843989
     }
   ],
   "closed_keys": [
@@ -248,10 +217,11 @@
     "AXSUSDT:1798531200000:74",
     "LPTUSDT:1798624800000:97",
     "PENDLEUSDT:1798542000000:75",
+    "RAYUSDT:1798286400000:18",
     "TAOUSDT:1798606800000:87",
     "XRPUSDT:1798531200000:73"
   ],
-  "total_closed": 21,
+  "total_closed": 22,
   "last_notice_date": "",
   "last_greeting_date": "2027-01-01",
   "last_report_ts": 1798602905
