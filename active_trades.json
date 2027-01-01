@@ -48,6 +48,37 @@
       "created_ts": 1798286400000,
       "last_checked_ts": 1798776900000,
       "message_id": 18
+    },
+    {
+      "symbol": "ZECUSDT",
+      "direction": "SELL",
+      "entry_tf": "M15",
+      "entry_price": 1033.7,
+      "stop_loss": 1055.904,
+      "targets": [
+        {
+          "num": 1,
+          "price": 1013.026,
+          "rr": 0.93
+        },
+        {
+          "num": 2,
+          "price": 992.352,
+          "rr": 1.86
+        },
+        {
+          "num": 3,
+          "price": 978.9,
+          "rr": 2.47
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 2,
+      "sl_moved_to_be": false,
+      "be_sent": false,
+      "created_ts": 1798820100000,
+      "last_checked_ts": 1798820100000,
+      "message_id": 129
     }
   ],
   "closed_batch": [
