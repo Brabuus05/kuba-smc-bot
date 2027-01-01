@@ -46,7 +46,7 @@
       "hit_tps": [],
       "sl_moved_to_be": false,
       "created_ts": 1798286400000,
-      "last_checked_ts": 1798837200000,
+      "last_checked_ts": 1798839000000,
       "message_id": 18
     },
     {
@@ -72,12 +72,14 @@
           "rr": 2.47
         }
       ],
-      "hit_tps": [],
+      "hit_tps": [
+        1
+      ],
       "be_tp_index": 2,
       "sl_moved_to_be": false,
       "be_sent": false,
       "created_ts": 1798820100000,
-      "last_checked_ts": 1798837200000,
+      "last_checked_ts": 1798839000000,
       "message_id": 129
     }
   ],
