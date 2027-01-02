@@ -1,5 +1,42 @@
 {
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "ZECUSDT",
+      "direction": "SELL",
+      "entry_tf": "H1",
+      "entry_price": 910.8,
+      "stop_loss": 938.808,
+      "targets": [
+        {
+          "num": 1,
+          "price": 892.584,
+          "rr": 0.65
+        },
+        {
+          "num": 2,
+          "price": 874.368,
+          "rr": 1.3
+        },
+        {
+          "num": 3,
+          "price": 856.152,
+          "rr": 1.95
+        },
+        {
+          "num": 4,
+          "price": 838.2,
+          "rr": 2.59
+        }
+      ],
+      "hit_tps": [],
+      "be_tp_index": 2,
+      "sl_moved_to_be": false,
+      "be_sent": false,
+      "created_ts": 1798905600000,
+      "last_checked_ts": 1798905600000,
+      "message_id": 148
+    }
+  ],
   "closed_batch": [
     {
       "symbol": "VETUSDT",
