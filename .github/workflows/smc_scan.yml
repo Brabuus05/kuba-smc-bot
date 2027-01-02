@@ -224,6 +224,7 @@ jobs:
                       btc_data[tf] = await fetch_klines(session, cfg, source, "BTCUSDT", tf)
                       await asyncio.sleep(0.05)
 
+                  filter_stats = {}
                   for sym in cfg.symbols:
                       data = {}
                       for tf in BYBIT_FETCH_TIMEFRAMES:
@@ -243,6 +244,7 @@ jobs:
                           tracker=t,
                           btc_data=btc_data,
                           active_symbols=journal.active_symbols(),
+                          stats=filter_stats,
                       )
                       if sig:
                           if sig.signal_key in t.sent_signals:
@@ -264,6 +266,9 @@ jobs:
               save_tracker(t)
               journal.save()
               print(f"Done. Source: {source}, OK pairs: {ok_pairs}/{len(cfg.symbols)}, Signals: {found}, Events: {events}, Open: {len(journal.open_trades)}")
+              if filter_stats:
+                  ordered = [f"{k}={v}" for k, v in sorted(filter_stats.items(), key=lambda x: -x[1])]
+                  print("Filter stats: " + " | ".join(ordered))
               if skipped_pairs:
                   print("Skipped (no spot data):", ", ".join(skipped_pairs))
 
