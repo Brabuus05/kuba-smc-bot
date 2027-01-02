@@ -1,40 +1,5 @@
 {
-  "open_trades": [
-    {
-      "symbol": "ZECUSDT",
-      "direction": "SELL",
-      "entry_tf": "M15",
-      "entry_price": 1033.7,
-      "stop_loss": 1055.904,
-      "targets": [
-        {
-          "num": 1,
-          "price": 1013.026,
-          "rr": 0.93
-        },
-        {
-          "num": 2,
-          "price": 992.352,
-          "rr": 1.86
-        },
-        {
-          "num": 3,
-          "price": 978.9,
-          "rr": 2.47
-        }
-      ],
-      "hit_tps": [
-        1,
-        2
-      ],
-      "be_tp_index": 2,
-      "sl_moved_to_be": true,
-      "be_sent": true,
-      "created_ts": 1798820100000,
-      "last_checked_ts": 1798847100000,
-      "message_id": 129
-    }
-  ],
+  "open_trades": [],
   "closed_batch": [
     {
       "symbol": "VETUSDT",
@@ -135,6 +100,15 @@
       "total_tps": 7,
       "pnl_pct": -9.1,
       "closed_ts": 1798843989
+    },
+    {
+      "symbol": "ZECUSDT",
+      "direction": "SELL",
+      "outcome": "WIN_FULL",
+      "max_tp": 3,
+      "total_tps": 3,
+      "pnl_pct": 5.3,
+      "closed_ts": 1798850966
     }
   ],
   "closed_history": [
@@ -209,6 +183,15 @@
       "total_tps": 7,
       "pnl_pct": -9.1,
       "closed_ts": 1798843989
+    },
+    {
+      "symbol": "ZECUSDT",
+      "direction": "SELL",
+      "outcome": "WIN_FULL",
+      "max_tp": 3,
+      "total_tps": 3,
+      "pnl_pct": 5.3,
+      "closed_ts": 1798850966
     }
   ],
   "closed_keys": [
@@ -219,9 +202,10 @@
     "PENDLEUSDT:1798542000000:75",
     "RAYUSDT:1798286400000:18",
     "TAOUSDT:1798606800000:87",
-    "XRPUSDT:1798531200000:73"
+    "XRPUSDT:1798531200000:73",
+    "ZECUSDT:1798820100000:129"
   ],
-  "total_closed": 22,
+  "total_closed": 23,
   "last_notice_date": "",
   "last_greeting_date": "2027-01-01",
   "last_report_ts": 1798602905
