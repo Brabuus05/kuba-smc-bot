@@ -1,40 +1,50 @@
 {
   "open_trades": [
     {
-      "symbol": "ZECUSDT",
+      "symbol": "QNTUSDT",
       "direction": "SELL",
       "entry_tf": "H1",
-      "entry_price": 910.8,
-      "stop_loss": 938.808,
+      "entry_price": 120.58,
+      "stop_loss": 123.9606,
       "targets": [
         {
           "num": 1,
-          "price": 892.584,
-          "rr": 0.65
+          "price": 118.1684,
+          "rr": 0.71
         },
         {
           "num": 2,
-          "price": 874.368,
-          "rr": 1.3
+          "price": 115.7568,
+          "rr": 1.43
         },
         {
           "num": 3,
-          "price": 856.152,
-          "rr": 1.95
+          "price": 113.3452,
+          "rr": 2.14
         },
         {
           "num": 4,
-          "price": 838.2,
-          "rr": 2.59
+          "price": 110.9336,
+          "rr": 2.85
+        },
+        {
+          "num": 5,
+          "price": 108.522,
+          "rr": 3.57
+        },
+        {
+          "num": 6,
+          "price": 106.91,
+          "rr": 4.04
         }
       ],
       "hit_tps": [],
       "be_tp_index": 2,
       "sl_moved_to_be": false,
       "be_sent": false,
-      "created_ts": 1798905600000,
+      "created_ts": 1798912800000,
       "last_checked_ts": 1798912800000,
-      "message_id": 148
+      "message_id": 154
     }
   ],
   "closed_batch": [
@@ -146,6 +156,15 @@
       "total_tps": 3,
       "pnl_pct": 5.3,
       "closed_ts": 1798850966
+    },
+    {
+      "symbol": "ZECUSDT",
+      "direction": "SELL",
+      "outcome": "LOSS_SL",
+      "max_tp": 0,
+      "total_tps": 4,
+      "pnl_pct": -3.08,
+      "closed_ts": 1798915742
     }
   ],
   "closed_history": [
@@ -229,6 +248,15 @@
       "total_tps": 3,
       "pnl_pct": 5.3,
       "closed_ts": 1798850966
+    },
+    {
+      "symbol": "ZECUSDT",
+      "direction": "SELL",
+      "outcome": "LOSS_SL",
+      "max_tp": 0,
+      "total_tps": 4,
+      "pnl_pct": -3.08,
+      "closed_ts": 1798915742
     }
   ],
   "closed_keys": [
@@ -240,9 +268,10 @@
     "RAYUSDT:1798286400000:18",
     "TAOUSDT:1798606800000:87",
     "XRPUSDT:1798531200000:73",
-    "ZECUSDT:1798820100000:129"
+    "ZECUSDT:1798820100000:129",
+    "ZECUSDT:1798905600000:148"
   ],
-  "total_closed": 23,
+  "total_closed": 24,
   "last_notice_date": "",
   "last_greeting_date": "2027-01-02",
   "last_report_ts": 1798602905
